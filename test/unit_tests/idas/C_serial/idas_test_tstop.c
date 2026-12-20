@@ -227,6 +227,23 @@ int main(int argc, char* argv[])
     tout += dt_tout;
   }
 
+  /* The last internal step may pass tout. Dense output must accept both
+     endpoints of that step and reject extrapolation on either side. */
+  if (!flag)
+  {
+    sunrealtype hlast;
+    flag = IDAGetLastStep(ida_mem, &hlast);
+    if (!flag &&
+        (IDAGetDky(ida_mem, tcur - hlast, 0, y) != IDA_SUCCESS ||
+         IDAGetDky(ida_mem, tcur, 0, y) != IDA_SUCCESS ||
+         IDAGetDky(ida_mem, tcur - hlast - hlast, 0, y) != IDA_BAD_T ||
+         IDAGetDky(ida_mem, tcur + hlast, 0, y) != IDA_BAD_T))
+    {
+      fprintf(stderr, "Incorrect dense output interval after the last step\n");
+      flag = 1;
+    }
+  }
+
   /* --------
    * Clean up
    * -------- */

@@ -1516,9 +1516,9 @@ int IDAGetDky(void* ida_mem, sunrealtype t, int k, N_Vector dky)
 
   tfuzz = HUNDRED * IDA_mem->ida_uround *
           (SUNRabs(IDA_mem->ida_tn) + SUNRabs(IDA_mem->ida_hh));
-  if (IDA_mem->ida_hh < ZERO) { tfuzz = -tfuzz; }
-  tp = IDA_mem->ida_tn - IDA_mem->ida_hused - tfuzz;
-  if ((t - tp) * IDA_mem->ida_hh < ZERO)
+  tp = IDA_mem->ida_tn - IDA_mem->ida_hused;
+  if (t < SUNMIN(tp, IDA_mem->ida_tn) - tfuzz ||
+      t > SUNMAX(tp, IDA_mem->ida_tn) + tfuzz)
   {
     IDAProcessError(IDA_mem, IDA_BAD_T, __LINE__, __func__, __FILE__, MSG_BAD_T,
                     t, IDA_mem->ida_tn - IDA_mem->ida_hused, IDA_mem->ida_tn);
